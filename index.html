@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>型はめの達人</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#FFF3E4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="型はめの達人">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-cream: #FFF8EE;
+      --wood-light: #FBF0DF;
+      --wood-mid: #F1DEC2;
+      --wood-border: #E2C69F;
+      --wood-shadow: #CEAD81;
+      --text-main: #6B5146;
+      --accent-pink: #FF8FAB;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic UI', sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 224, 232, 0.72) 0%, transparent 45%),
+        radial-gradient(circle at 88% 15%, rgba(217, 245, 235, 0.72) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(255, 240, 195, 0.6) 0%, transparent 45%),
+        linear-gradient(180deg, #FFFBF4 0%, #FFF3E4 100%);
+    }
+
+    /* ぷにっとかわいいボタン */
+    .kawaii-btn {
+      font-family: inherit;
+      font-weight: 900;
+      border-radius: 9999px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 0 rgba(165, 125, 95, 0.24), 0 6px 12px rgba(165, 125, 95, 0.12);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .kawaii-btn:active {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 1px 0 rgba(165, 125, 95, 0.24);
+    }
+
+    /* =====================================================
+       タイトル画面（title-bg.png / title-logo.png + フォールバック）
+       ===================================================== */
+    .title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(28px, env(safe-area-inset-top)) 20px max(36px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 214, 224, 0.9) 0%, transparent 48%),
+        radial-gradient(circle at 82% 22%, rgba(206, 244, 232, 0.9) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(255, 238, 186, 0.85) 0%, transparent 50%),
+        linear-gradient(180deg, #FFFDF8 0%, #FFF1E0 100%);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .title-screen.hidden-screen {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .title-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .title-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 8px;
+    }
+
+    .title-logo-wrap {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      animation: logoFloat 3.6s ease-in-out infinite;
+    }
+
+    .title-logo-img {
+      width: 100%;
+      height: auto;
+      max-height: 210px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(140, 100, 70, 0.22));
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .start-play-btn {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+      color: #FFFFFF;
+      background: linear-gradient(180deg, #FFA3BA 0%, #FF6B8B 100%);
+      border: 5px solid #FFFFFF;
+      border-radius: 9999px;
+      padding: 16px 56px;
+      box-shadow: 0 9px 0 #DF4D70, 0 18px 28px rgba(255, 107, 139, 0.38);
+      cursor: pointer;
+      animation: startPulse 2.2s ease-in-out infinite;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .start-play-btn:active {
+      animation: none;
+      transform: translateY(6px) scale(0.96);
+      box-shadow: 0 3px 0 #DF4D70;
+    }
+
+    @keyframes startPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    /* アプリ全体シェル（縦画面 100dvh 収まり） */
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* 横スクロール可能な20ステージタブ */
+    .stage-tabs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 2px 4px;
+      flex-shrink: 0;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .stage-tabs-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .stage-tab {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 2.5px solid #FFFFFF;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      box-shadow: 0 3px 0 rgba(165, 125, 95, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .stage-tab.active {
+      background: var(--tab-color, #FF8FAB);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 rgba(120, 80, 60, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* 木のおもちゃ風パズルボード */
+    .wood-board {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 30px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.16) 0px,
+          rgba(255, 255, 255, 0.16) 14px,
+          rgba(218, 185, 142, 0.08) 14px,
+          rgba(218, 185, 142, 0.08) 32px
+        ),
+        linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 100%);
+      border: 5px solid var(--wood-border);
+      box-shadow:
+        0 8px 0 var(--wood-shadow),
+        0 14px 26px rgba(140, 100, 60, 0.18),
+        inset 0 4px 10px rgba(255, 255, 255, 0.65);
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wood-board.board-pop {
+      animation: boardPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes boardPop {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.028) translateY(-3px); }
+      60% { transform: scale(0.992) translateY(1px); }
+      100% { transform: scale(1); }
+    }
+
+    /* 5ピース配置グリッド（上段3＋下段2 中央寄せ） */
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      align-items: center;
+      justify-items: center;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      gap: 2px;
+    }
+
+    .slot-pos-0 { grid-column: 1 / span 2; grid-row: 1; }
+    .slot-pos-1 { grid-column: 3 / span 2; grid-row: 1; }
+    .slot-pos-2 { grid-column: 5 / span 2; grid-row: 1; }
+    .slot-pos-3 { grid-column: 2 / span 2; grid-row: 2; }
+    .slot-pos-4 { grid-column: 4 / span 2; grid-row: 2; }
+
+    /* くぼみ（枠なし・SVGそのもののシルエット） */
+    .shape-hole {
+      position: relative;
+      width: clamp(82px, 24vw, 122px);
+      height: clamp(82px, 24vw, 122px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hole-silhouette {
+      width: 92%;
+      height: 92%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter:
+        brightness(0) saturate(100%)
+        invert(76%) sepia(20%) saturate(420%) hue-rotate(348deg) brightness(91%) contrast(88%)
+        drop-shadow(0 2px 1px rgba(255, 255, 255, 0.72))
+        drop-shadow(0 -2px 2px rgba(120, 82, 48, 0.22));
+      opacity: 0.92;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .shape-hole.highlight .hole-silhouette {
+      transform: scale(1.1);
+      filter:
+        brightness(0) saturate(100%)
+        invert(74%) sepia(42%) saturate(900%) hue-rotate(308deg) brightness(102%) contrast(98%)
+        drop-shadow(0 0 10px rgba(255, 143, 171, 0.85));
+    }
+
+    .hole-silhouette svg,
+    .placed-shape svg,
+    .shape-piece svg,
+    .drag-ghost svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* はまった後のピース（ピカーン発光＆大バウンス） */
+    .placed-shape {
+      width: 94%;
+      height: 94%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 5px rgba(120, 85, 55, 0.22));
+      animation: fitBounceFlash 0.72s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+    }
+
+    @keyframes fitBounceFlash {
+      0% {
+        transform: scale(0.7);
+        filter: drop-shadow(0 4px 5px rgba(120, 85, 55, 0.22)) brightness(1);
+      }
+      22% {
+        transform: scale(1.35) rotate(-5deg);
+        filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 28px rgba(255, 210, 102, 0.9)) brightness(1.5);
+      }
+      44% {
+        transform: scale(0.9) rotate(4deg);
+        filter: drop-shadow(0 8px 12px rgba(255, 160, 190, 0.45)) brightness(1.18);
+      }
+      66% {
+        transform: scale(1.12) rotate(-2deg);
+        filter: drop-shadow(0 5px 8px rgba(120, 85, 55, 0.25)) brightness(1.06);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 4px 5px rgba(120, 85, 55, 0.22)) brightness(1);
+      }
+    }
+
+    /* 下段：左から右へゆっくり流れるトレイ */
+    .piece-tray {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.9), rgba(255, 245, 238, 0.68));
+      border-radius: 26px;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 2px 10px rgba(180, 140, 100, 0.14), 0 4px 12px rgba(160, 120, 85, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 0 8px;
+      height: 30%;
+      min-height: 150px;
+      max-height: 205px;
+      flex-shrink: 0;
+    }
+
+    .lane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 4px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .flow-toggle-btn {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      border: 2.5px solid #FFFFFF;
+      background: #FFF4CC;
+      color: #7A5638;
+      box-shadow: 0 3px 0 rgba(170, 125, 95, 0.25);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .flow-toggle-btn.paused {
+      background: #FFE5EC;
+      color: #B04A65;
+    }
+
+    .flow-toggle-btn:active {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    .flow-lane {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 104px;
+      overflow: hidden;
+    }
+
+    .flow-track-bg {
+      position: absolute;
+      inset: 14% 0;
+      border-radius: 9999px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.0) 0px,
+          rgba(255, 255, 255, 0.0) 26px,
+          rgba(255, 209, 102, 0.24) 26px,
+          rgba(255, 209, 102, 0.24) 38px
+        ),
+        linear-gradient(180deg, rgba(255, 240, 224, 0.65) 0%, rgba(255, 228, 206, 0.45) 100%);
+      border-top: 2px dashed rgba(226, 198, 159, 0.65);
+      border-bottom: 2px dashed rgba(226, 198, 159, 0.65);
+      animation: trackScroll 5.2s linear infinite;
+      pointer-events: none;
+    }
+
+    .flow-track-bg.paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes trackScroll {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 38px 0, 0 0; }
+    }
+
+    .flowing-piece-wrap {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: clamp(82px, 22vw, 110px);
+      height: clamp(82px, 22vw, 110px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      z-index: 10;
+    }
+
+    .flowing-piece-wrap.is-active {
+      z-index: 30;
+    }
+
+    .shape-piece {
+      width: 94%;
+      height: 94%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      filter: drop-shadow(0 6px 6px rgba(120, 82, 50, 0.26));
+      animation: gentleFloat 3.4s ease-in-out infinite;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, opacity 0.15s ease;
+    }
+
+    .shape-piece.selected {
+      animation: none;
+      transform: translateY(-10px) scale(1.16);
+      filter: drop-shadow(0 16px 14px rgba(110, 70, 45, 0.34)) drop-shadow(0 0 8px rgba(255, 190, 210, 0.75));
+      z-index: 30;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      width: clamp(96px, 27vw, 132px);
+      height: clamp(96px, 27vw, 132px);
+      pointer-events: none;
+      z-index: 1000;
+      transform: translate(-50%, -50%) scale(1.16);
+      filter: drop-shadow(0 20px 18px rgba(100, 62, 38, 0.38));
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* 二重の虹色ショックウェーブ */
+    .shockwave-ring {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 940;
+      transform: translate(-50%, -50%) scale(0.35);
+      animation: shockwaveExpand 0.72s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    .shockwave-ring.rainbow {
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 143, 171, 0.9),
+        rgba(255, 209, 102, 0.9),
+        rgba(124, 224, 195, 0.9),
+        rgba(130, 221, 240, 0.9),
+        rgba(201, 182, 228, 0.9),
+        rgba(255, 143, 171, 0.9)
+      );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+      filter: drop-shadow(0 0 10px rgba(255, 220, 140, 0.85));
+    }
+
+    .shockwave-ring.white-spark {
+      border: 6px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95), inset 0 0 12px rgba(255, 230, 150, 0.7);
+      animation-duration: 0.6s;
+      animation-delay: 0.08s;
+    }
+
+    @keyframes shockwaveExpand {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+    }
+
+    .screen-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 880;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 230, 240, 0.32) 48%, rgba(255, 248, 214, 0.12) 100%);
+      animation: screenFlashFade 0.42s ease-out forwards;
+    }
+
+    @keyframes screenFlashFade {
+      0% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    .sparkle-burst, .confetti-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 955;
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+    }
+
+    .confetti-burst {
+      box-shadow: 0 2px 4px rgba(120, 80, 50, 0.18);
+    }
+
+    @keyframes gentleWobble {
+      0% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-7px) rotate(-5deg); }
+      50% { transform: translateX(7px) rotate(5deg); }
+      75% { transform: translateX(-4px) rotate(-2deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    .wobble {
+      animation: gentleWobble 0.42s ease !important;
+    }
+
+    /* ほめことばトースト */
+    .praise-toast {
+      position: fixed;
+      top: 12%;
+      left: 50%;
+      transform: translate(-50%, -18px) scale(0.6);
+      background: #FFFFFF;
+      border: 4px solid #FFD166;
+      border-radius: 9999px;
+      padding: 6px 22px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #FF6B8B;
+      box-shadow: 0 6px 0 #F4B942, 0 12px 24px rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 900;
+      white-space: nowrap;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    }
+
+    .praise-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* ピース近くのミニ吹き出し */
+    .speech-bubble {
+      position: fixed;
+      transform: translate(-50%, -100%) scale(0.7);
+      background: #FFFFFF;
+      border: 3px solid #FF9EB5;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #FF6B8B;
+      box-shadow: 0 4px 0 rgba(255, 143, 171, 0.35), 0 8px 16px rgba(120, 80, 50, 0.14);
+      pointer-events: none;
+      z-index: 960;
+      white-space: nowrap;
+      animation: bubblePop 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 7px 0 7px;
+      border-style: solid;
+      border-color: #FF9EB5 transparent transparent transparent;
+    }
+
+    @keyframes bubblePop {
+      0% { transform: translate(-50%, -85%) scale(0.5); opacity: 0; }
+      18% { transform: translate(-50%, -118%) scale(1.08); opacity: 1; }
+      75% { transform: translate(-50%, -124%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -142%) scale(0.92); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      pointer-events: none;
+      z-index: 1200;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.92; }
+    }
+
+    /* モーダル共通 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 244, 232, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #FFFFFF;
+      border: 5px solid #FFD166;
+      border-radius: 30px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 9px 0 #F4B942, 0 20px 34px rgba(140, 100, 70, 0.22);
+      transform: scale(0.84);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.show .modal-card {
+      transform: scale(1);
+    }
+
+    .stage-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 58dvh;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+    }
+
+    .stage-card-btn {
+      font-family: inherit;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 10px 10px;
+      border-radius: 18px;
+      border: 3px solid #F0DFCB;
+      background: #FFFBF5;
+      color: #6B5146;
+      font-size: 0.85rem;
+      box-shadow: 0 3px 0 #E6D2B8;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .stage-card-btn.active {
+      border-color: #FF8FAB;
+      background: #FFF0F4;
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================
+       タイトル画面（title-bg.png / title-logo.png + SVGフォールバック）
+       ===================================================== -->
+  <section id="titleScreen" class="title-screen" aria-label="タイトルがめん">
+    <!-- 背景画像（未配置でもパステルグラデーションにフォールバック） -->
+    <img
+      id="titleBgImg"
+      src="title-bg.png"
+      alt=""
+      class="title-bg-img"
+      onerror="this.style.display='none'"
+    >
+
+    <div class="title-content">
+      <!-- タイトルロゴ（未配置でもかわいいSVGロゴにフォールバック） -->
+      <div class="title-logo-wrap">
+        <img
+          id="titleLogoImg"
+          src="title-logo.png"
+          alt="型はめの達人"
+          class="title-logo-img"
+          onerror="this.style.display='none'; var fb=document.getElementById('titleLogoFallback'); if(fb) fb.style.display='block';"
+        >
+        <div id="titleLogoFallback" style="display:none; width:100%;">
+          <svg viewBox="0 0 420 180" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="型はめの達人">
+            <rect x="18" y="22" width="384" height="136" rx="44" fill="#FFF8EE" stroke="#E2C69F" stroke-width="10"/>
+            <text x="210" y="92" text-anchor="middle" font-size="62" font-weight="900" fill="#FF6B8B" stroke="#FFFFFF" stroke-width="12" paint-order="stroke" font-family="'Zen Maru Gothic', sans-serif">型はめの</text>
+            <text x="210" y="142" text-anchor="middle" font-size="56" font-weight="900" fill="#67C9B4" stroke="#FFFFFF" stroke-width="12" paint-order="stroke" font-family="'Zen Maru Gothic', sans-serif">達人</text>
+            <text x="48" y="64" font-size="30">⭐</text>
+            <text x="342" y="68" font-size="28">💖</text>
+            <text x="64" y="138" font-size="26">✨</text>
+            <text x="334" y="138" font-size="26">🌈</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- スタートボタン -->
+      <div class="flex flex-col items-center gap-3 w-full mb-2">
+        <button id="startPlayBtn" class="start-play-btn" aria-label="あそぶ">
+          あそぶ！
+        </button>
+        <button id="titleStagesBtn" class="kawaii-btn bg-white/90 text-[#8F6D50] px-6 py-2 text-sm">
+          🗺️ 20ステージを えらぶ
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       ゲーム本体
+       ===================================================== -->
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="flex items-center justify-between gap-1.5 shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button id="backTitleBtn" class="kawaii-btn bg-white w-9 h-9 flex items-center justify-center text-base shrink-0" aria-label="タイトルへもどる">
+          🏠
+        </button>
+        <h1 class="text-base sm:text-lg font-black tracking-wide text-[#FF6B8B] truncate" style="text-shadow: 2px 2px 0 #fff;">
+          型はめの達人
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="openStagesBtn" class="kawaii-btn bg-[#E5F7F1] text-[#2D6E5B] h-9 px-2.5 flex items-center justify-center gap-1 text-xs whitespace-nowrap" aria-label="ステージいちらん">
+          <span>🗺️</span>
+          <span>ステージ</span>
+        </button>
+        <button id="testVoiceBtn" class="kawaii-btn bg-[#FFF4CC] text-[#7A5638] h-9 px-2.5 flex items-center justify-center gap-1 text-xs whitespace-nowrap" aria-label="おんせいテスト">
+          <span>🔊</span>
+          <span>テスト</span>
+        </button>
+        <button id="muteBtn" class="kawaii-btn bg-white w-9 h-9 flex items-center justify-center text-base shrink-0" aria-label="おとのきりかえ">
+          <span id="muteIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 音声ブロック時の案内バナー（エラー時のみ表示） -->
+    <div id="voiceNotice" class="hidden shrink-0 bg-[#FFF0F3] border-2 border-[#FFB3C6] text-[#8C4A5A] text-xs font-bold rounded-2xl px-3 py-1.5 text-center leading-snug shadow-sm">
+      ※この画面では音声がブロックされています。別タブで開くと声が聞こえます
+    </div>
+
+    <!-- 横スクロール可能な20ステージタブ -->
+    <nav id="stageTabs" class="stage-tabs-wrap" aria-label="ステージせんたく"></nav>
+
+    <!-- 上段：木のおもちゃ風パズルボード -->
+    <main id="woodBoard" class="wood-board">
+      <div class="flex items-center justify-between px-2 pb-1 shrink-0">
+        <span id="stageTitleLabel" class="text-sm font-black text-[#8F6D50]">🐶 1. どうぶつ</span>
+        <div id="progressDots" class="flex items-center gap-1.5"></div>
+      </div>
+      <div id="targetGrid" class="puzzle-grid"></div>
+    </main>
+
+    <!-- 下段：透過SVGピースが左から右へゆっくり流れるレーン -->
+    <section class="piece-tray">
+      <div class="lane-header">
+        <span class="text-[0.72rem] sm:text-xs font-black text-[#A6836B]">👉 ゆびで とめて はめよう！</span>
+        <button id="flowToggleBtn" class="flow-toggle-btn" aria-label="ながれのきりかえ">
+          <span id="flowToggleIcon">🐢</span>
+          <span id="flowToggleText">ゆっくり</span>
+        </button>
+      </div>
+      <div id="flowLane" class="flow-lane">
+        <div id="flowTrackBg" class="flow-track-bg"></div>
+        <div id="pieceGrid" class="relative w-full h-full"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 正解トースト -->
+  <div id="praiseToast" class="praise-toast">かば！</div>
+
+  <!-- 20ステージ一覧モーダル -->
+  <div id="stageSelectOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xl font-black text-[#FF6B8B]">🗺️ ステージを えらぼう</div>
+        <button id="closeStagesBtn" class="kawaii-btn bg-[#FFF0F3] text-[#FF6B8B] w-9 h-9 text-base flex items-center justify-center">✕</button>
+      </div>
+      <div id="stageClearCount" class="text-xs font-black text-[#8F6D50] mb-2">クリア: 0 / 20</div>
+      <div id="stageSelectGrid" class="stage-select-grid"></div>
+    </div>
+  </div>
+
+  <!-- クリアモーダル -->
+  <div id="clearOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <div class="text-6xl leading-none mb-1">🌟</div>
+      <div class="text-2xl font-black text-[#FF6B8B] mb-1">よくできました！</div>
+      <div id="clearSubText" class="text-sm font-bold text-[#9C7D70] mb-4">みんな ぴったり はまったよ！</div>
+      <div class="flex flex-col gap-2.5">
+        <button id="nextStageBtn" class="kawaii-btn bg-[#FF8FAB] text-white text-base py-3 w-full">つぎの ステージ</button>
+        <button id="replayStageBtn" class="kawaii-btn bg-[#7CE0C3] text-[#265D4E] text-base py-2.5 w-full">もういちど あそぶ</button>
+        <button id="clearOpenListBtn" class="kawaii-btn bg-[#FFF4CC] text-[#7A5638] text-sm py-2 w-full">🗺️ ほかの ステージ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================
+       0. PWA Service Worker 登録（安全な try/catch）
+       ===================================================== */
+    try {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          try {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          } catch (e) {}
+        });
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      /* =====================================================
+         1. Web Audio API（安全なエラー隔離済み）
+         ===================================================== */
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          } catch (e) {}
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          return this.muted;
+        }
+
+        tone(freq, start, dur, type = 'sine', vol = 0.16, slideTo = null) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, start);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(vol, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.02);
+          } catch (e) {}
+        }
+
+        pickup() {
+          this.init();
+          if (this.muted || !this.ctx) return;
+          this.tone(420, this.ctx.currentTime, 0.09, 'sine', 0.14, 620);
+        }
+
+        wrong() {
+          this.init();
+          if (this.muted || !this.ctx) return;
+          this.tone(250, this.ctx.currentTime, 0.12, 'triangle', 0.12, 180);
+        }
+
+        correct() {
+          this.init();
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          this.tone(420, now, 0.09, 'sine', 0.2, 780);
+          this.tone(660, now + 0.05, 0.12, 'triangle', 0.14);
+
+          const arp = [
+            { f: 523.25, t: 0.08, d: 0.30, v: 0.13 },
+            { f: 659.25, t: 0.13, d: 0.32, v: 0.13 },
+            { f: 783.99, t: 0.18, d: 0.34, v: 0.14 },
+            { f: 1046.50, t: 0.23, d: 0.42, v: 0.15 },
+            { f: 1318.51, t: 0.28, d: 0.52, v: 0.16 }
+          ];
+          arp.forEach(({ f, t, d, v }) => {
+            this.tone(f, now + t, d, 'sine', v);
+            this.tone(f * 2, now + t, d * 0.7, 'triangle', v * 0.28);
+          });
+        }
+
+        clear() {
+          this.init();
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [
+            [523.25, 0.00, 0.14],
+            [659.25, 0.13, 0.14],
+            [783.99, 0.26, 0.14],
+            [1046.50, 0.40, 0.36],
+            [880.00, 0.58, 0.16],
+            [1046.50, 0.74, 0.52]
+          ];
+          notes.forEach(([f, t, d]) => {
+            this.tone(f, now + t, d, 'triangle', 0.15);
+            this.tone(f * 2, now + t, d * 0.65, 'sine', 0.05);
+          });
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      /* =====================================================
+         2. Web Speech API（幼児風の読み上げ・エラー隔離済み）
+         ===================================================== */
+      class KidsVoice {
+        constructor(noticeEl) {
+          this.synth = (typeof window !== 'undefined' && window.speechSynthesis) ? window.speechSynthesis : null;
+          this.voice = null;
+          this.muted = false;
+          this.unlocked = false;
+          this.noticeEl = noticeEl;
+
+          if (this.synth) {
+            try {
+              this.pickVoice();
+              if (typeof this.synth.onvoiceschanged !== 'undefined') {
+                this.synth.onvoiceschanged = () => this.pickVoice();
+              }
+            } catch (e) {}
+          } else {
+            this.showNotice();
+          }
+        }
+
+        showNotice() {
+          if (this.noticeEl) this.noticeEl.classList.remove('hidden');
+        }
+
+        hideNotice() {
+          if (this.noticeEl) this.noticeEl.classList.add('hidden');
+        }
+
+        pickVoice() {
+          if (!this.synth) return;
+          try {
+            const voices = this.synth.getVoices() || [];
+            if (!voices.length) return;
+            const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
+            const preferred = ['kyoko', 'haruka', 'sayaka', 'ayumi', 'nanami', 'otoya', 'google 日本語'];
+            let chosen = null;
+            for (const kw of preferred) {
+              chosen = jaVoices.find((v) => (v.name || '').toLowerCase().includes(kw));
+              if (chosen) break;
+            }
+            this.voice = chosen || jaVoices[0] || voices[0] || null;
+          } catch (e) {}
+        }
+
+        unlock() {
+          if (!this.synth) {
+            this.showNotice();
+            return;
+          }
+          if (this.unlocked) return;
+          this.unlocked = true;
+          try {
+            if (this.synth.paused) this.synth.resume();
+            const dummy = new SpeechSynthesisUtterance('');
+            dummy.lang = 'ja-JP';
+            dummy.volume = 0;
+            this.synth.speak(dummy);
+          } catch (e) {
+            this.showNotice();
+          }
+        }
+
+        setMuted(muted) {
+          this.muted = muted;
+          if (muted) this.stop();
+        }
+
+        stop() {
+          if (!this.synth) return;
+          try {
+            if (this.synth.speaking || this.synth.pending) {
+              this.synth.cancel();
+            }
+          } catch (e) {}
+        }
+
+        speak(text, { pitch = 1.55, rate = 0.94 } = {}) {
+          if (this.muted || !text) return;
+          if (!this.synth) {
+            this.showNotice();
+            return;
+          }
+          try {
+            if (!this.voice) this.pickVoice();
+            if (this.synth.paused) this.synth.resume();
+            if (this.synth.speaking || this.synth.pending) this.synth.cancel();
+
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ja-JP';
+            if (this.voice) utter.voice = this.voice;
+            utter.pitch = pitch;
+            utter.rate = rate;
+            utter.volume = 1.0;
+
+            utter.onstart = () => this.hideNotice();
+            utter.onerror = (e) => {
+              if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+              this.showNotice();
+            };
+
+            this.synth.speak(utter);
+          } catch (e) {
+            this.showNotice();
+          }
+        }
+      }
+
+      /* =====================================================
+         3. DOM参照の取得（すべてnull安全チェック前提）
+         ===================================================== */
+      const titleScreenEl = document.getElementById('titleScreen');
+      const startPlayBtn = document.getElementById('startPlayBtn');
+      const titleStagesBtn = document.getElementById('titleStagesBtn');
+      const backTitleBtn = document.getElementById('backTitleBtn');
+      const voiceNoticeEl = document.getElementById('voiceNotice');
+      const stageTabsEl = document.getElementById('stageTabs');
+      const woodBoardEl = document.getElementById('woodBoard');
+      const stageTitleLabel = document.getElementById('stageTitleLabel');
+      const progressDotsEl = document.getElementById('progressDots');
+      const targetGrid = document.getElementById('targetGrid');
+      const pieceGrid = document.getElementById('pieceGrid');
+      const flowLaneEl = document.getElementById('flowLane');
+      const flowTrackBg = document.getElementById('flowTrackBg');
+      const flowToggleBtn = document.getElementById('flowToggleBtn');
+      const flowToggleIcon = document.getElementById('flowToggleIcon');
+      const flowToggleText = document.getElementById('flowToggleText');
+      const praiseToast = document.getElementById('praiseToast');
+      const stageSelectOverlay = document.getElementById('stageSelectOverlay');
+      const stageSelectGrid = document.getElementById('stageSelectGrid');
+      const stageClearCount = document.getElementById('stageClearCount');
+      const clearOverlay = document.getElementById('clearOverlay');
+      const clearSubText = document.getElementById('clearSubText');
+      const muteIcon = document.getElementById('muteIcon');
+
+      const kidsVoice = new KidsVoice(voiceNoticeEl);
+
+      /* =====================================================
+         4. かわいい笑顔SVG生成ヘルパー＆カスタムSVG辞書（計100種類）
+         ===================================================== */
+      const smileFace = (cx = 60, cy = 62, scale = 1, color = '#6B5146') => `
+        <g transform="translate(${cx},${cy}) scale(${scale})">
+          <circle cx="-15" cy="-4" r="4.8" fill="${color}"/>
+          <circle cx="-16.5" cy="-5.5" r="1.7" fill="#FFFFFF"/>
+          <circle cx="15" cy="-4" r="4.8" fill="${color}"/>
+          <circle cx="13.5" cy="-5.5" r="1.7" fill="#FFFFFF"/>
+          <path d="M-9 7 Q0 15 9 7" fill="none" stroke="${color}" stroke-width="3.4" stroke-linecap="round"/>
+          <ellipse cx="-24" cy="5" rx="6.5" ry="4" fill="#FFA8BC" opacity="0.82"/>
+          <ellipse cx="24" cy="5" rx="6.5" ry="4" fill="#FFA8BC" opacity="0.82"/>
+        </g>
+      `;
+
+      const wrapSvg = (body) =>
+        `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+
+      function makeItemSvg(id) {
+        const s = '#6B5146';
+        switch (id) {
+          /* --- 1. どうぶつ --- */
+          case 'hippo': return wrapSvg(`
+            <circle cx="30" cy="27" r="12" fill="#C9B6E4" stroke="${s}" stroke-width="4"/>
+            <circle cx="90" cy="27" r="12" fill="#C9B6E4" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="60" cy="54" rx="37" ry="30" fill="#C9B6E4" stroke="${s}" stroke-width="4"/>
+            <rect x="18" y="54" width="84" height="44" rx="22" fill="#DFD1F2" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="43" cy="70" rx="4" ry="5" fill="${s}"/>
+            <ellipse cx="77" cy="70" rx="4" ry="5" fill="${s}"/>
+            <path d="M46 84 Q60 93 74 84" fill="none" stroke="${s}" stroke-width="3.5" stroke-linecap="round"/>
+            ${smileFace(60, 46, 0.9)}
+          `);
+          case 'capybara': return wrapSvg(`
+            <circle cx="60" cy="18" r="11.5" fill="#FFB347" stroke="${s}" stroke-width="3.8"/>
+            <path d="M60 7 Q68 1 73 7 Q66 12 60 7Z" fill="#7BC47F" stroke="${s}" stroke-width="2.5"/>
+            <circle cx="29" cy="34" r="9.5" fill="#C99A72" stroke="${s}" stroke-width="4"/>
+            <circle cx="91" cy="34" r="9.5" fill="#C99A72" stroke="${s}" stroke-width="4"/>
+            <rect x="20" y="30" width="80" height="62" rx="30" fill="#D4A982" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="60" cy="69" rx="22" ry="15" fill="#B88862"/>
+            ${smileFace(60, 58, 0.9)}
+          `);
+          case 'cat': return wrapSvg(`
+            <path d="M22 50 L24 14 L51 32 Z" fill="#FFE6B8" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M98 50 L96 14 L69 32 Z" fill="#FFE6B8" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <ellipse cx="60" cy="64" rx="41" ry="34" fill="#FFF2D6" stroke="${s}" stroke-width="4"/>
+            <path d="M14 63 L31 66 M13 73 L31 71 M106 63 L89 66 M107 73 L89 71" stroke="${s}" stroke-width="3.5" stroke-linecap="round"/>
+            ${smileFace(60, 66, 0.95)}
+          `);
+          case 'penguin': return wrapSvg(`
+            <ellipse cx="20" cy="66" rx="11" ry="23" transform="rotate(26 20 66)" fill="#7EBBE8" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="100" cy="66" rx="11" ry="23" transform="rotate(-26 100 66)" fill="#7EBBE8" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="42" cy="107" rx="13" ry="7" fill="#FFD166" stroke="${s}" stroke-width="3.8"/>
+            <ellipse cx="78" cy="107" rx="13" ry="7" fill="#FFD166" stroke="${s}" stroke-width="3.8"/>
+            <ellipse cx="60" cy="60" rx="35" ry="45" fill="#7EBBE8" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="60" cy="69" rx="25" ry="32" fill="#FFFFFF"/>
+            <ellipse cx="60" cy="54" rx="11" ry="7" fill="#FFD166" stroke="${s}" stroke-width="3.2"/>
+            ${smileFace(60, 44, 0.85)}
+          `);
+          case 'pig': return wrapSvg(`
+            <path d="M20 44 C10 26 28 12 45 27 Z" fill="#FFC2D1" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M100 44 C110 26 92 12 75 27 Z" fill="#FFC2D1" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <ellipse cx="60" cy="62" rx="40" ry="35" fill="#FFD6E0" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="60" cy="73" rx="19" ry="13" fill="#FF9EB5" stroke="${s}" stroke-width="3.5"/>
+            <ellipse cx="53.5" cy="73" rx="3" ry="4.2" fill="${s}"/>
+            <ellipse cx="66.5" cy="73" rx="3" ry="4.2" fill="${s}"/>
+            ${smileFace(60, 52, 0.9)}
+          `);
+
+          /* --- 2. くだもの --- */
+          case 'apple': return wrapSvg(`
+            <path d="M60 29 C60 17 65 12 70 10" fill="none" stroke="${s}" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M62 24 C73 11 86 14 88 24 C79 30 68 30 62 24 Z" fill="#82D87C" stroke="${s}" stroke-width="3.6"/>
+            <path d="M60 32 C41 21 16 35 18 64 C20 91 40 107 56 103 C58.5 102.3 61.5 102.3 64 103 C80 107 100 91 102 64 C104 35 79 21 60 32 Z" fill="#FF7F8B" stroke="${s}" stroke-width="4.5"/>
+            ${smileFace(60, 67, 0.95)}
+          `);
+          case 'banana': return wrapSvg(`
+            <path d="M35 18 C43 18 46 25 47 33 C51 61 73 78 98 76 C106 75 110 83 104 92 C85 111 46 107 27 79 C14 58 18 33 25 22 C28 18 32 18 35 18 Z" fill="#FFE66D" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>
+            ${smileFace(52, 70, 0.72)}
+          `);
+          case 'strawberry': return wrapSvg(`
+            <path d="M60 106 C32 101 18 70 22 44 C26 23 44 23 60 27 C76 23 94 23 98 44 C102 70 88 101 60 106 Z" fill="#FF6B8B" stroke="${s}" stroke-width="4.5"/>
+            <path d="M60 11 L66 25 L86 20 L73 33 L84 44 L60 35 L36 44 L47 33 L34 20 L54 25 Z" fill="#7CD982" stroke="${s}" stroke-width="3.6" stroke-linejoin="round"/>
+            <circle cx="38" cy="83" r="2.6" fill="#FFE66D"/><circle cx="82" cy="83" r="2.6" fill="#FFE66D"/><circle cx="60" cy="92" r="2.6" fill="#FFE66D"/>
+            ${smileFace(60, 63, 0.9)}
+          `);
+          case 'grape': return wrapSvg(`
+            <path d="M60 25 C48 14 35 16 33 26 C42 32 54 31 60 25 Z" fill="#82D87C" stroke="${s}" stroke-width="3.4"/>
+            <circle cx="60" cy="93" r="15.5" fill="#B695E6" stroke="${s}" stroke-width="4"/>
+            <circle cx="43" cy="74" r="15.5" fill="#C4A8EE" stroke="${s}" stroke-width="4"/>
+            <circle cx="77" cy="74" r="15.5" fill="#C4A8EE" stroke="${s}" stroke-width="4"/>
+            <circle cx="34" cy="50" r="16.5" fill="#B695E6" stroke="${s}" stroke-width="4"/>
+            <circle cx="86" cy="50" r="16.5" fill="#B695E6" stroke="${s}" stroke-width="4"/>
+            <circle cx="60" cy="48" r="19" fill="#D2B8F7" stroke="${s}" stroke-width="4"/>
+            ${smileFace(60, 49, 0.72)}
+          `);
+          case 'orange': return wrapSvg(`
+            <ellipse cx="60" cy="64" rx="44" ry="40" fill="#FFB347" stroke="${s}" stroke-width="4.5"/>
+            <path d="M60 26 C70 13 85 15 88 24 C78 31 67 31 60 26 Z" fill="#7CD982" stroke="${s}" stroke-width="3.6"/>
+            ${smileFace(60, 66, 0.95)}
+          `);
+
+          /* --- 3. かたち --- */
+          case 'circle': return wrapSvg(`<circle cx="60" cy="60" r="46" fill="#FF99AC" stroke="${s}" stroke-width="4.5"/>${smileFace(60, 62, 1)}`);
+          case 'square': return wrapSvg(`<rect x="16" y="16" width="88" height="88" rx="20" fill="#82DDF0" stroke="${s}" stroke-width="4.5"/>${smileFace(60, 62, 1)}`);
+          case 'triangle': return wrapSvg(`<path d="M60 13 Q68 13 74 24 L105 87 Q110 99 96 99 L24 99 Q10 99 15 87 L46 24 Q52 13 60 13 Z" fill="#8BE0B7" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>${smileFace(60, 70, 0.86)}`);
+          case 'star': return wrapSvg(`<path d="M60 9 L75 41 L110 45 L83 69 L90 105 L60 87 L30 105 L37 69 L10 45 L45 41 Z" fill="#FFE066" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>${smileFace(60, 62, 0.82)}`);
+          case 'heart': return wrapSvg(`<path d="M60 104 C60 104 13 75 13 40 C13 23 26 13 41 13 C51 13 57 18 60 25 C63 18 69 13 79 13 C94 13 107 23 107 40 C107 75 60 104 60 104 Z" fill="#FFB3C6" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>${smileFace(60, 54, 0.9)}`);
+
+          /* --- 4. のりもの --- */
+          case 'car': return wrapSvg(`
+            <path d="M26 56 L36 30 Q40 24 48 24 L72 24 Q80 24 84 30 L94 56 Z" fill="#FF8FAB" stroke="${s}" stroke-width="4"/>
+            <rect x="12" y="50" width="96" height="36" rx="16" fill="#FF7597" stroke="${s}" stroke-width="4"/>
+            <circle cx="34" cy="88" r="14" fill="#6B5146" stroke="${s}" stroke-width="3"/><circle cx="34" cy="88" r="6" fill="#FFF"/>
+            <circle cx="86" cy="88" r="14" fill="#6B5146" stroke="${s}" stroke-width="3"/><circle cx="86" cy="88" r="6" fill="#FFF"/>
+            ${smileFace(60, 62, 0.8)}
+          `);
+          case 'airplane': return wrapSvg(`
+            <ellipse cx="60" cy="60" rx="46" ry="18" fill="#82DDF0" stroke="${s}" stroke-width="4"/>
+            <path d="M46 46 L68 18 L80 20 L66 48 Z" fill="#A6E9F7" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M46 74 L68 102 L80 100 L66 72 Z" fill="#A6E9F7" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M18 50 L10 34 L22 34 L30 50 Z" fill="#FFD166" stroke="${s}" stroke-width="3.5" stroke-linejoin="round"/>
+            ${smileFace(62, 60, 0.65)}
+          `);
+          case 'ship': return wrapSvg(`
+            <rect x="52" y="20" width="16" height="28" rx="4" fill="#FF8FAB" stroke="${s}" stroke-width="4"/>
+            <rect x="30" y="42" width="60" height="26" rx="8" fill="#FFF" stroke="${s}" stroke-width="4"/>
+            <path d="M12 64 L108 64 L92 94 Q88 100 80 100 L40 100 Q32 100 28 94 Z" fill="#6BB6E8" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            ${smileFace(60, 80, 0.78)}
+          `);
+          case 'train': return wrapSvg(`
+            <rect x="20" y="22" width="80" height="70" rx="18" fill="#8BE0B7" stroke="${s}" stroke-width="4"/>
+            <rect x="30" y="34" width="60" height="24" rx="8" fill="#E3F9EE" stroke="${s}" stroke-width="3.5"/>
+            <circle cx="38" cy="96" r="10" fill="#6B5146"/><circle cx="82" cy="96" r="10" fill="#6B5146"/>
+            ${smileFace(60, 74, 0.75)}
+          `);
+          case 'bus': return wrapSvg(`
+            <rect x="12" y="30" width="96" height="58" rx="16" fill="#FFE066" stroke="${s}" stroke-width="4"/>
+            <rect x="22" y="40" width="20" height="18" rx="5" fill="#E6F7FF" stroke="${s}" stroke-width="3"/>
+            <rect x="48" y="40" width="24" height="18" rx="5" fill="#E6F7FF" stroke="${s}" stroke-width="3"/>
+            <rect x="78" y="40" width="20" height="18" rx="5" fill="#E6F7FF" stroke="${s}" stroke-width="3"/>
+            <circle cx="32" cy="90" r="12" fill="#6B5146"/><circle cx="88" cy="90" r="12" fill="#6B5146"/>
+            ${smileFace(60, 74, 0.72)}
+          `);
+
+          /* --- 5. やさい --- */
+          case 'carrot': return wrapSvg(`
+            <path d="M60 30 L48 12 M60 30 L60 8 M60 30 L72 12" stroke="#7BC47F" stroke-width="7" stroke-linecap="round"/>
+            <path d="M36 32 Q60 22 84 32 L68 102 Q60 112 52 102 Z" fill="#FF9F43" stroke="${s}" stroke-width="4.2" stroke-linejoin="round"/>
+            ${smileFace(60, 58, 0.72)}
+          `);
+          case 'tomato': return wrapSvg(`
+            <ellipse cx="60" cy="64" rx="44" ry="38" fill="#FF6B6B" stroke="${s}" stroke-width="4.5"/>
+            <path d="M60 16 L66 28 L82 26 L68 35 L74 44 L60 37 L46 44 L52 35 L38 26 L54 28 Z" fill="#7CD982" stroke="${s}" stroke-width="3.2" stroke-linejoin="round"/>
+            ${smileFace(60, 68, 0.92)}
+          `);
+          case 'eggplant': return wrapSvg(`
+            <path d="M56 26 C56 14 66 10 72 14" fill="none" stroke="#7CD982" stroke-width="6" stroke-linecap="round"/>
+            <path d="M40 34 C22 52 24 102 60 104 C96 102 98 52 80 34 Z" fill="#9B72CF" stroke="${s}" stroke-width="4.5"/>
+            <path d="M36 34 Q60 22 84 34 L76 46 Q60 36 44 46 Z" fill="#7CD982" stroke="${s}" stroke-width="3.5" stroke-linejoin="round"/>
+            ${smileFace(60, 72, 0.85)}
+          `);
+          case 'bellpepper': return wrapSvg(`
+            <path d="M60 24 L60 12" stroke="#5A9E5E" stroke-width="7" stroke-linecap="round"/>
+            <path d="M34 28 Q20 32 22 66 Q24 98 46 98 Q60 104 74 98 Q96 98 98 66 Q100 32 86 28 Q60 20 34 28 Z" fill="#7CD982" stroke="${s}" stroke-width="4.5"/>
+            ${smileFace(60, 64, 0.9)}
+          `);
+          case 'corn': return wrapSvg(`
+            <ellipse cx="60" cy="56" rx="28" ry="42" fill="#FFE066" stroke="${s}" stroke-width="4.2"/>
+            <path d="M22 62 Q18 100 60 104 Q48 76 22 62 Z" fill="#82D87C" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M98 62 Q102 100 60 104 Q72 76 98 62 Z" fill="#82D87C" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            ${smileFace(60, 56, 0.78)}
+          `);
+
+          /* --- 6. おかし --- */
+          case 'cake': return wrapSvg(`
+            <circle cx="60" cy="24" r="10" fill="#FF6B8B" stroke="${s}" stroke-width="3.5"/>
+            <path d="M20 56 L100 56 L100 94 Q100 102 92 102 L28 102 Q20 102 20 94 Z" fill="#FFF3E0" stroke="${s}" stroke-width="4"/>
+            <path d="M20 56 L100 56 L92 34 L28 34 Z" fill="#FFC2D1" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            ${smileFace(60, 78, 0.85)}
+          `);
+          case 'donut': return wrapSvg(`
+            <circle cx="60" cy="60" r="44" fill="#F4C28C" stroke="${s}" stroke-width="4.5"/>
+            <path d="M18 52 C26 22 94 22 102 52 C92 60 80 48 68 56 C56 64 46 50 34 58 C26 62 20 58 18 52 Z" fill="#FF9EB5" stroke="${s}" stroke-width="3.5"/>
+            <circle cx="60" cy="62" r="14" fill="#FFF8EE" stroke="${s}" stroke-width="4"/>
+            ${smileFace(60, 86, 0.6)}
+          `);
+          case 'candy': return wrapSvg(`
+            <path d="M14 38 L34 52 L34 68 L14 82 Z" fill="#FFB3C6" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M106 38 L86 52 L86 68 L106 82 Z" fill="#FFB3C6" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="60" cy="60" r="30" fill="#FFE066" stroke="${s}" stroke-width="4.5"/>
+            ${smileFace(60, 62, 0.82)}
+          `);
+          case 'icecream': return wrapSvg(`
+            <path d="M36 62 L84 62 L60 108 Z" fill="#F4C28C" stroke="${s}" stroke-width="4.2" stroke-linejoin="round"/>
+            <circle cx="60" cy="44" r="30" fill="#FFB3C6" stroke="${s}" stroke-width="4.2"/>
+            <circle cx="60" cy="18" r="7" fill="#FF6B8B" stroke="${s}" stroke-width="3"/>
+            ${smileFace(60, 48, 0.78)}
+          `);
+          case 'cookie': return wrapSvg(`
+            <circle cx="60" cy="60" r="44" fill="#E8B986" stroke="${s}" stroke-width="4.5"/>
+            <circle cx="34" cy="36" r="5" fill="#7A5230"/><circle cx="86" cy="38" r="5" fill="#7A5230"/><circle cx="60" cy="92" r="5" fill="#7A5230"/>
+            ${smileFace(60, 62, 0.92)}
+          `);
+
+          /* --- 7. うみのいきもの --- */
+          case 'whale': return wrapSvg(`
+            <path d="M60 32 L50 14 M60 32 L70 14" stroke="#A6E9F7" stroke-width="6" stroke-linecap="round"/>
+            <path d="M16 68 C16 36 86 30 96 62 L110 48 L108 78 L92 74 C82 94 16 94 16 68 Z" fill="#82DDF0" stroke="${s}" stroke-width="4.2" stroke-linejoin="round"/>
+            ${smileFace(50, 64, 0.8)}
+          `);
+          case 'dolphin': return wrapSvg(`
+            <path d="M18 68 C22 30 74 20 96 58 L112 52 L106 82 L88 78 C66 94 20 90 18 68 Z" fill="#90CAF9" stroke="${s}" stroke-width="4.2" stroke-linejoin="round"/>
+            ${smileFace(54, 60, 0.78)}
+          `);
+          case 'octopus': return wrapSvg(`
+            <circle cx="60" cy="48" r="34" fill="#FF8FAB" stroke="${s}" stroke-width="4.2"/>
+            <path d="M22 76 Q30 104 42 78 Q50 104 60 80 Q70 104 78 78 Q90 104 98 76" fill="#FF8FAB" stroke="${s}" stroke-width="4.2" stroke-linecap="round"/>
+            ${smileFace(60, 50, 0.85)}
+          `);
+          case 'turtle': return wrapSvg(`
+            <circle cx="96" cy="54" r="14" fill="#95E08F" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="32" cy="88" rx="10" ry="8" fill="#95E08F" stroke="${s}" stroke-width="3.5"/>
+            <ellipse cx="76" cy="88" rx="10" ry="8" fill="#95E08F" stroke="${s}" stroke-width="3.5"/>
+            <path d="M16 74 C16 32 88 32 88 74 Z" fill="#6AC47E" stroke="${s}" stroke-width="4.2"/>
+            ${smileFace(52, 62, 0.78)}
+          `);
+          case 'jellyfish': return wrapSvg(`
+            <path d="M24 62 C24 20 96 20 96 62 Z" fill="#C9B6E4" stroke="${s}" stroke-width="4.2"/>
+            <path d="M36 62 Q30 84 38 102 M52 62 Q58 84 50 102 M68 62 Q62 84 70 102 M84 62 Q90 84 82 102" fill="none" stroke="#B695E6" stroke-width="6" stroke-linecap="round"/>
+            ${smileFace(60, 48, 0.78)}
+          `);
+
+          /* --- 8. むし --- */
+          case 'butterfly': return wrapSvg(`
+            <ellipse cx="34" cy="46" rx="22" ry="20" fill="#FFB3C6" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="86" cy="46" rx="22" ry="20" fill="#FFB3C6" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="38" cy="78" rx="18" ry="16" fill="#FFE066" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="82" cy="78" rx="18" ry="16" fill="#FFE066" stroke="${s}" stroke-width="4"/>
+            <ellipse cx="60" cy="62" rx="12" ry="30" fill="#FFF2D6" stroke="${s}" stroke-width="4"/>
+            ${smileFace(60, 56, 0.52)}
+          `);
+          case 'ladybug': return wrapSvg(`
+            <circle cx="60" cy="62" r="40" fill="#FF6B6B" stroke="${s}" stroke-width="4.5"/>
+            <path d="M60 22 L60 102" stroke="${s}" stroke-width="4"/>
+            <circle cx="38" cy="80" r="6" fill="${s}"/><circle cx="82" cy="80" r="6" fill="${s}"/>
+            ${smileFace(60, 50, 0.8)}
+          `);
+          case 'bee': return wrapSvg(`
+            <ellipse cx="44" cy="28" rx="16" ry="12" fill="#E3F9FF" stroke="${s}" stroke-width="3.5"/>
+            <ellipse cx="76" cy="28" rx="16" ry="12" fill="#E3F9FF" stroke="${s}" stroke-width="3.5"/>
+            <ellipse cx="60" cy="64" rx="40" ry="30" fill="#FFE066" stroke="${s}" stroke-width="4.5"/>
+            <path d="M40 38 L40 90 M80 38 L80 90" stroke="${s}" stroke-width="7"/>
+            ${smileFace(60, 64, 0.78)}
+          `);
+          case 'beetle': return wrapSvg(`
+            <path d="M60 36 L60 14 L46 22 M60 14 L74 22" fill="none" stroke="${s}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="60" cy="68" rx="34" ry="36" fill="#A57557" stroke="${s}" stroke-width="4.5"/>
+            ${smileFace(60, 64, 0.82)}
+          `);
+          case 'dragonfly': return wrapSvg(`
+            <ellipse cx="30" cy="52" rx="22" ry="9" fill="#A6E9F7" stroke="${s}" stroke-width="3.5"/>
+            <ellipse cx="90" cy="52" rx="22" ry="9" fill="#A6E9F7" stroke="${s}" stroke-width="3.5"/>
+            <rect x="52" y="28" width="16" height="72" rx="8" fill="#82D87C" stroke="${s}" stroke-width="4"/>
+            <circle cx="60" cy="34" r="18" fill="#A5E69F" stroke="${s}" stroke-width="4"/>
+            ${smileFace(60, 34, 0.56)}
+          `);
+
+          /* --- 9. おそら --- */
+          case 'sun': return wrapSvg(`
+            <circle cx="60" cy="60" r="34" fill="#FFD166" stroke="${s}" stroke-width="4.5"/>
+            <path d="M60 8 L60 18 M60 102 L60 112 M8 60 L18 60 M102 60 L112 60 M23 23 L30 30 M90 90 L97 97 M97 23 L90 30 M30 90 L23 97" stroke="#FFB347" stroke-width="8" stroke-linecap="round"/>
+            ${smileFace(60, 62, 0.88)}
+          `);
+          case 'moon': return wrapSvg(`
+            <path d="M74 16 C36 16 18 48 24 78 C30 104 66 112 94 94 C62 94 46 66 56 38 C60 28 66 20 74 16 Z" fill="#FFE66D" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>
+            ${smileFace(50, 68, 0.72)}
+          `);
+          case 'cloud': return wrapSvg(`
+            <path d="M28 84 Q12 84 12 68 Q12 52 28 52 Q34 26 60 26 Q86 26 92 52 Q108 52 108 68 Q108 84 92 84 Z" fill="#FFFFFF" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>
+            ${smileFace(60, 64, 0.9)}
+          `);
+          case 'rainbow': return wrapSvg(`
+            <path d="M16 86 A44 44 0 0 1 104 86" fill="none" stroke="#FF8FAB" stroke-width="14" stroke-linecap="round"/>
+            <path d="M28 86 A32 32 0 0 1 92 86" fill="none" stroke="#FFE066" stroke-width="12" stroke-linecap="round"/>
+            <path d="M40 86 A20 20 0 0 1 80 86" fill="none" stroke="#82DDF0" stroke-width="12" stroke-linecap="round"/>
+            ${smileFace(60, 82, 0.72)}
+          `);
+          case 'lightning': return wrapSvg(`
+            <path d="M68 10 L26 64 L58 64 L48 110 L94 50 L62 50 Z" fill="#FFE066" stroke="${s}" stroke-width="4.2" stroke-linejoin="round"/>
+            ${smileFace(60, 58, 0.6)}
+          `);
+
+          /* --- 10〜20ステージ用 かわいいシルエットSVG --- */
+          default: {
+            const paletteMap = {
+              bear: ['#D4A982', 'circle'], rabbit: ['#FFE6EE', 'rabbit'], fox: ['#FFB347', 'cat'],
+              squirrel: ['#D9A070', 'circle'], owl: ['#C9B6E4', 'circle'],
+              bread: ['#F4C28C', 'square'], milk: ['#E3F9FF', 'square'], egg: ['#FFFDF5', 'circle'],
+              mug: ['#FF9EB5', 'square'], clock: ['#FFD166', 'circle'],
+              house: ['#FFCCBC', 'house'], door: ['#D4A982', 'square'], window: ['#B3E5FC', 'square'],
+              bed: ['#C5E1A5', 'square'], chair: ['#FFE082', 'square'],
+              hat: ['#FFAB91', 'circle'], shoe: ['#81D4FA', 'square'], glove: ['#FFCC80', 'circle'],
+              ribbon: ['#FF8FAB', 'heart'], glasses: ['#B39DDB', 'square'],
+              pencil: ['#FFE066', 'square'], scissors: ['#90CAF9', 'circle'], book: ['#A5D6A7', 'square'],
+              crayon: ['#FF8A80', 'square'], randoseru: ['#FF7597', 'square'],
+              drum: ['#FFAB91', 'circle'], trumpet: ['#FFD54F', 'square'], guitar: ['#CE93D8', 'circle'],
+              note: ['#80DEEA', 'circle'], bell: ['#FFE066', 'circle'],
+              slide: ['#FFCC80', 'triangle'], swing: ['#A5D6A7', 'square'], ball: ['#FF8FAB', 'circle'],
+              balloon: ['#90CAF9', 'circle'], tree: ['#81C784', 'circle'],
+              onigiri: ['#FFFFFF', 'triangle'], ramen: ['#FFE082', 'circle'], hamburg: ['#BCAAA4', 'circle'],
+              sushi: ['#FFAB91', 'square'], spoon: ['#E0E0E0', 'circle'],
+              shavedice: ['#B3E5FC', 'triangle'], takoyaki: ['#D7CCC8', 'circle'], lantern: ['#FF8A80', 'circle'],
+              fan: ['#FFCCBC', 'circle'], goldfish: ['#FF7043', 'circle'],
+              sakura: ['#FFC2D1', 'circle'], sunflower: ['#FFE066', 'circle'], maple: ['#FF8A65', 'star'],
+              snowman: ['#FFFFFF', 'circle'], present: ['#FF8FAB', 'square'],
+              tyranno: ['#81C784', 'square'], tricera: ['#90CAF9', 'circle'], stego: ['#FFB74D', 'circle'],
+              brachio: ['#CE93D8', 'circle'], dinoegg: ['#FFF59D', 'circle']
+            };
+            const [color, form] = paletteMap[id] || ['#FFD166', 'circle'];
+            let shapeEl = `<circle cx="60" cy="60" r="44" fill="${color}" stroke="${s}" stroke-width="4.5"/>`;
+            if (form === 'square') shapeEl = `<rect x="16" y="18" width="88" height="84" rx="22" fill="${color}" stroke="${s}" stroke-width="4.5"/>`;
+            if (form === 'triangle') shapeEl = `<path d="M60 14 Q68 14 74 26 L104 88 Q109 100 95 100 L25 100 Q11 100 16 88 L46 26 Q52 14 60 14 Z" fill="${color}" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            if (form === 'star') shapeEl = `<path d="M60 10 L75 41 L109 45 L83 69 L90 104 L60 86 L30 104 L37 69 L11 45 L45 41 Z" fill="${color}" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            if (form === 'heart') shapeEl = `<path d="M60 102 C60 102 14 74 14 40 C14 23 27 14 41 14 C51 14 57 19 60 26 C63 19 69 14 79 14 C93 14 106 23 106 40 C106 74 60 102 60 102 Z" fill="${color}" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            if (form === 'house') shapeEl = `<path d="M60 14 L106 54 L94 54 L94 100 L26 100 L26 54 L14 54 Z" fill="${color}" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            if (form === 'rabbit') shapeEl = `
+              <ellipse cx="42" cy="28" rx="11" ry="22" fill="${color}" stroke="${s}" stroke-width="4"/>
+              <ellipse cx="78" cy="28" rx="11" ry="22" fill="${color}" stroke="${s}" stroke-width="4"/>
+              <circle cx="60" cy="68" r="34" fill="${color}" stroke="${s}" stroke-width="4.2"/>
+            `;
+            if (form === 'cat') shapeEl = `
+              <path d="M22 50 L24 14 L51 32 Z" fill="${color}" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M98 50 L96 14 L69 32 Z" fill="${color}" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+              <ellipse cx="60" cy="64" rx="40" ry="34" fill="${color}" stroke="${s}" stroke-width="4"/>
+            `;
+            return wrapSvg(`${shapeEl}${smileFace(60, form === 'triangle' ? 72 : 62, 0.88)}`);
+          }
+        }
+      }
+
+      /* =====================================================
+         5. 全20ステージ定義
+         ===================================================== */
+      const STAGES = [
+        { key: 'animals', icon: '🐶', title: '1. どうぶつ', color: '#FF8FAB', items: [
+          { id: 'hippo', name: 'かば！' }, { id: 'capybara', name: 'かぴばら！' }, { id: 'cat', name: 'ねこ！' }, { id: 'penguin', name: 'ぺんぎん！' }, { id: 'pig', name: 'ぶた！' }
+        ]},
+        { key: 'fruits', icon: '🍎', title: '2. くだもの', color: '#FFB347', items: [
+          { id: 'apple', name: 'りんご！' }, { id: 'banana', name: 'ばなな！' }, { id: 'strawberry', name: 'いちご！' }, { id: 'grape', name: 'ぶどう！' }, { id: 'orange', name: 'みかん！' }
+        ]},
+        { key: 'shapes', icon: '⭐', title: '3. かたち', color: '#67D1B2', items: [
+          { id: 'circle', name: 'まる！' }, { id: 'square', name: 'しかく！' }, { id: 'triangle', name: 'さんかく！' }, { id: 'star', name: 'ほし！' }, { id: 'heart', name: 'はーと！' }
+        ]},
+        { key: 'vehicles', icon: '🚗', title: '4. のりもの', color: '#7EBBE8', items: [
+          { id: 'car', name: 'くるま！' }, { id: 'airplane', name: 'ひこうき！' }, { id: 'ship', name: 'ふね！' }, { id: 'train', name: 'でんしゃ！' }, { id: 'bus', name: 'ばす！' }
+        ]},
+        { key: 'veggies', icon: '🥕', title: '5. やさい', color: '#82D87C', items: [
+          { id: 'carrot', name: 'にんじん！' }, { id: 'tomato', name: 'とまと！' }, { id: 'eggplant', name: 'なす！' }, { id: 'bellpepper', name: 'ぴーまん！' }, { id: 'corn', name: 'とうもろこし！' }
+        ]},
+        { key: 'sweets', icon: '🍰', title: '6. おかし', color: '#FF9EB5', items: [
+          { id: 'cake', name: 'けーき！' }, { id: 'donut', name: 'どーなつ！' }, { id: 'candy', name: 'きゃんでぃ！' }, { id: 'icecream', name: 'あいす！' }, { id: 'cookie', name: 'くっきー！' }
+        ]},
+        { key: 'sea', icon: '🐳', title: '7. うみのいきもの', color: '#64B5F6', items: [
+          { id: 'whale', name: 'くじら！' }, { id: 'dolphin', name: 'いるか！' }, { id: 'octopus', name: 'たこ！' }, { id: 'turtle', name: 'かめ！' }, { id: 'jellyfish', name: 'くらげ！' }
+        ]},
+        { key: 'bugs', icon: '🦋', title: '8. むし', color: '#AED581', items: [
+          { id: 'butterfly', name: 'ちょうちょ！' }, { id: 'ladybug', name: 'てんとうむし！' }, { id: 'bee', name: 'はち！' }, { id: 'beetle', name: 'かぶとむし！' }, { id: 'dragonfly', name: 'とんぼ！' }
+        ]},
+        { key: 'sky', icon: '☀️', title: '9. おそら', color: '#FFD166', items: [
+          { id: 'sun', name: 'たいよう！' }, { id: 'moon', name: 'つき！' }, { id: 'cloud', name: 'くも！' }, { id: 'rainbow', name: 'にじ！' }, { id: 'lightning', name: 'かみなり！' }
+        ]},
+        { key: 'forest', icon: '🐻', title: '10. もりのどうぶつ', color: '#C9A07A', items: [
+          { id: 'bear', name: 'くま！' }, { id: 'rabbit', name: 'うさぎ！' }, { id: 'fox', name: 'きつね！' }, { id: 'squirrel', name: 'りす！' }, { id: 'owl', name: 'ふくろう！' }
+        ]},
+        { key: 'morning', icon: '🍞', title: '11. あさのじかん', color: '#FFCC80', items: [
+          { id: 'bread', name: 'ぱん！' }, { id: 'milk', name: 'ぎゅうにゅう！' }, { id: 'egg', name: 'たまご！' }, { id: 'mug', name: 'まぐかっぷ！' }, { id: 'clock', name: 'とけい！' }
+        ]},
+        { key: 'home', icon: '🏠', title: '12. おうち', color: '#F4A261', items: [
+          { id: 'house', name: 'いえ！' }, { id: 'door', name: 'どあ！' }, { id: 'window', name: 'まど！' }, { id: 'bed', name: 'べっど！' }, { id: 'chair', name: 'いす！' }
+        ]},
+        { key: 'fashion', icon: '🎀', title: '13. ふく・おしゃれ', color: '#F48FB1', items: [
+          { id: 'hat', name: 'ぼうし！' }, { id: 'shoe', name: 'くつ！' }, { id: 'glove', name: 'てぶくろ！' }, { id: 'ribbon', name: 'りぼん！' }, { id: 'glasses', name: 'めがね！' }
+        ]},
+        { key: 'stationery', icon: '✏️', title: '14. ぶんぼうぐ', color: '#90CAF9', items: [
+          { id: 'pencil', name: 'えんぴつ！' }, { id: 'scissors', name: 'はさみ！' }, { id: 'book', name: 'ほん！' }, { id: 'crayon', name: 'くれよん！' }, { id: 'randoseru', name: 'らんどせる！' }
+        ]},
+        { key: 'music', icon: '🎵', title: '15. おと・がっき', color: '#B39DDB', items: [
+          { id: 'drum', name: 'たいこ！' }, { id: 'trumpet', name: 'らっぱ！' }, { id: 'guitar', name: 'ぎたー！' }, { id: 'note', name: 'おんぷ！' }, { id: 'bell', name: 'すず！' }
+        ]},
+        { key: 'park', icon: '🛝', title: '16. こうえん', color: '#80CBC4', items: [
+          { id: 'slide', name: 'すべりだい！' }, { id: 'swing', name: 'ぶらんこ！' }, { id: 'ball', name: 'ぼーる！' }, { id: 'balloon', name: 'ふうせん！' }, { id: 'tree', name: 'き！' }
+        ]},
+        { key: 'meals', icon: '🍙', title: '17. おしょくじ', color: '#FFAB91', items: [
+          { id: 'onigiri', name: 'おにぎり！' }, { id: 'ramen', name: 'らーめん！' }, { id: 'hamburg', name: 'はんばーぐ！' }, { id: 'sushi', name: 'おすし！' }, { id: 'spoon', name: 'すぷーん！' }
+        ]},
+        { key: 'festival', icon: '🍧', title: '18. おまつり', color: '#FF8A80', items: [
+          { id: 'shavedice', name: 'かきごおり！' }, { id: 'takoyaki', name: 'たこやき！' }, { id: 'lantern', name: 'ちょうちん！' }, { id: 'fan', name: 'うちわ！' }, { id: 'goldfish', name: 'きんぎょ！' }
+        ]},
+        { key: 'seasons', icon: '🌸', title: '19. きせつ', color: '#F48FB1', items: [
+          { id: 'sakura', name: 'さくら！' }, { id: 'sunflower', name: 'ひまわり！' }, { id: 'maple', name: 'もみじ！' }, { id: 'snowman', name: 'ゆきだるま！' }, { id: 'present', name: 'ぷれぜんと！' }
+        ]},
+        { key: 'dinosaurs', icon: '🦕', title: '20. きょうりゅう', color: '#81C784', items: [
+          { id: 'tyranno', name: 'てぃらの！' }, { id: 'tricera', name: 'とりけら！' }, { id: 'stego', name: 'すてご！' }, { id: 'brachio', name: 'くびながりゅう！' }, { id: 'dinoegg', name: 'たまご！' }
+        ]}
+      ];
+
+      /* =====================================================
+         6. 状態管理 & localStorage（try/catch安全処理）
+         ===================================================== */
+      const STORAGE_KEY = 'katahame_master_cleared_v1';
+      let clearedStages = new Set();
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) clearedStages = new Set(arr);
+          }
+        } catch (e) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(clearedStages)));
+        } catch (e) {}
+      }
+
+      loadProgress();
+
+      let currentStageIdx = 0;
+      let matchedIds = new Set();
+      let selectedPieceId = null;
+      let dragging = null;
+      let toastTimer = null;
+
+      // 流れるレーン制御
+      let flowPaused = false;
+      let flowItems = [];
+      let flowRafId = null;
+      let lastFlowTime = 0;
+      const FLOW_SPEED = 42;
+      const FLOW_DRAG_SPEED = 14;
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getItemById(id) {
+        const stage = STAGES[currentStageIdx];
+        return stage ? (stage.items.find((item) => item.id === id) || null) : null;
+      }
+
+      function getSafeLaneWidth() {
+        const w = flowLaneEl ? flowLaneEl.clientWidth : 0;
+        return w > 0 ? w : Math.max(window.innerWidth || 360, 320);
+      }
+
+      /* =====================================================
+         7. エフェクト（波紋・24個パーティクル・フラッシュ・紙吹雪）
+         ===================================================== */
+      function showPraise(text) {
+        if (!praiseToast) return;
+        praiseToast.textContent = text;
+        praiseToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => praiseToast.classList.remove('show'), 950);
+      }
+
+      function showSpeechBubble(x, y, text) {
+        const bubble = document.createElement('div');
+        bubble.className = 'speech-bubble';
+        bubble.textContent = text;
+        bubble.style.left = `${x}px`;
+        bubble.style.top = `${y}px`;
+        document.body.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 1200);
+      }
+
+      function triggerShockwaveAndFlash(x, y) {
+        const rainbow = document.createElement('div');
+        rainbow.className = 'shockwave-ring rainbow';
+        rainbow.style.left = `${x}px`;
+        rainbow.style.top = `${y}px`;
+        document.body.appendChild(rainbow);
+        setTimeout(() => rainbow.remove(), 760);
+
+        const white = document.createElement('div');
+        white.className = 'shockwave-ring white-spark';
+        white.style.left = `${x}px`;
+        white.style.top = `${y}px`;
+        document.body.appendChild(white);
+        setTimeout(() => white.remove(), 720);
+
+        const flash = document.createElement('div');
+        flash.className = 'screen-flash';
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 450);
+
+        if (woodBoardEl) {
+          woodBoardEl.classList.remove('board-pop');
+          void woodBoardEl.offsetWidth;
+          woodBoardEl.classList.add('board-pop');
+        }
+      }
+
+      function burstParticles(x, y) {
+        triggerShockwaveAndFlash(x, y);
+
+        const emojis = ['⭐', '💖', '✨', '🎵', '🌟', '💗', '🎶'];
+        const colors = ['#FF8FAB', '#FFD166', '#7CE0C3', '#82DDF0', '#C9B6E4', '#FFB347', '#FFFFFF'];
+        const totalParticles = 24;
+
+        for (let i = 0; i < totalParticles; i++) {
+          const isConfetti = i % 3 === 2;
+          const el = document.createElement('div');
+
+          if (isConfetti) {
+            el.className = 'confetti-burst';
+            el.style.width = `${9 + Math.random() * 8}px`;
+            el.style.height = `${7 + Math.random() * 7}px`;
+            el.style.borderRadius = i % 2 === 0 ? '9999px' : '3px';
+            el.style.backgroundColor = colors[i % colors.length];
+          } else {
+            el.className = 'sparkle-burst';
+            el.textContent = emojis[i % emojis.length];
+            el.style.fontSize = `${1.25 + Math.random() * 0.65}rem`;
+          }
+
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          document.body.appendChild(el);
+
+          const angle = (Math.PI * 2 * i) / totalParticles + (Math.random() - 0.5) * 0.25;
+          const speed = 90 + Math.random() * 95;
+          const vx = Math.cos(angle) * speed;
+          const vy = Math.sin(angle) * speed - 65;
+          const gravity = 280;
+          const spin = (Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 320);
+          const duration = 900 + Math.random() * 350;
+
+          if (typeof el.animate === 'function') {
+            const anim = el.animate([
+              { transform: 'translate(-50%, -50%) translate(0px, 0px) scale(0.45) rotate(0deg)', opacity: 1 },
+              { transform: `translate(-50%, -50%) translate(${vx * 0.65}px, ${vy * 0.65 + 0.5 * gravity * 0.22}px) scale(1.25) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.45 },
+              { transform: `translate(-50%, -50%) translate(${vx}px, ${vy + 0.5 * gravity * 0.9}px) scale(0.85) rotate(${spin}deg)`, opacity: 0 }
+            ], { duration, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'forwards' });
+            anim.onfinish = () => el.remove();
+          } else {
+            setTimeout(() => el.remove(), 800);
+          }
+        }
+      }
+
+      function launchConfetti() {
+        const colors = ['#FF8FAB', '#FFD166', '#7CE0C3', '#82DDF0', '#C9B6E4', '#FFB347'];
+        for (let i = 0; i < 46; i++) {
+          const p = document.createElement('div');
+          p.className = 'confetti-piece';
+          p.style.left = `${Math.random() * 100}vw`;
+          p.style.backgroundColor = colors[i % colors.length];
+          p.style.width = `${8 + Math.random() * 8}px`;
+          p.style.height = `${8 + Math.random() * 8}px`;
+          p.style.borderRadius = i % 2 === 0 ? '50%' : '3px';
+          const dur = 2.2 + Math.random() * 1.8;
+          p.style.animationDuration = `${dur}s`;
+          p.style.animationDelay = `${Math.random() * 0.4}s`;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), (dur + 0.6) * 1000);
+        }
+      }
+
+      /* =====================================================
+         8. ステージタブ・一覧・ボード描画
+         ===================================================== */
+      function renderStageTabs() {
+        if (!stageTabsEl) return;
+        stageTabsEl.innerHTML = '';
+        STAGES.forEach((stage, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `stage-tab ${idx === currentStageIdx ? 'active' : ''}`;
+          btn.style.setProperty('--tab-color', stage.color);
+          const star = clearedStages.has(stage.key) ? ' ⭐' : '';
+          btn.textContent = `${stage.icon} ${stage.title.replace(/^\d+\.\s*/, '')}${star}`;
+          btn.addEventListener('click', () => {
+            kidsVoice.unlock();
+            kidsVoice.stop();
+            sfx.pickup();
+            loadStage(idx);
+          });
+          stageTabsEl.appendChild(btn);
+          if (idx === currentStageIdx) {
+            setTimeout(() => {
+              try {
+                btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+              } catch (e) {}
+            }, 60);
+          }
+        });
+      }
+
+      function renderStageSelectModal() {
+        if (!stageSelectGrid || !stageClearCount) return;
+        stageClearCount.textContent = `クリア: ${clearedStages.size} / ${STAGES.length}`;
+        stageSelectGrid.innerHTML = '';
+        STAGES.forEach((stage, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `stage-card-btn ${idx === currentStageIdx ? 'active' : ''}`;
+          const star = clearedStages.has(stage.key) ? '<span class="text-lg">⭐</span>' : '<span class="text-[#D8C4AF]">☆</span>';
+          btn.innerHTML = `<span class="truncate">${stage.icon} ${stage.title}</span>${star}`;
+          btn.addEventListener('click', () => {
+            kidsVoice.unlock();
+            kidsVoice.stop();
+            sfx.pickup();
+            if (stageSelectOverlay) stageSelectOverlay.classList.remove('show');
+            if (titleScreenEl) titleScreenEl.classList.add('hidden-screen');
+            loadStage(idx);
+          });
+          stageSelectGrid.appendChild(btn);
+        });
+      }
+
+      function renderProgress(total) {
+        if (!progressDotsEl) return;
+        progressDotsEl.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const dot = document.createElement('span');
+          const filled = i < matchedIds.size;
+          dot.className = `inline-block w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 ${
+            filled ? 'bg-[#FFD166] border-[#E09F3E] scale-110' : 'bg-white/80 border-[#D8BFA0]'
+          }`;
+          progressDotsEl.appendChild(dot);
+        }
+      }
+
+      function loadStage(idx) {
+        currentStageIdx = (idx + STAGES.length) % STAGES.length;
+        const stage = STAGES[currentStageIdx];
+        matchedIds = new Set();
+        clearSelection();
+        if (clearOverlay) clearOverlay.classList.remove('show');
+
+        if (stageTitleLabel) stageTitleLabel.textContent = `${stage.icon} ${stage.title}`;
+        renderStageTabs();
+        renderProgress(stage.items.length);
+
+        if (targetGrid) targetGrid.innerHTML = '';
+        if (pieceGrid) pieceGrid.innerHTML = '';
+        flowItems = [];
+
+        // 上段：シルエットくぼみ
+        shuffle(stage.items).forEach((item, pos) => {
+          const hole = document.createElement('div');
+          hole.className = `shape-hole slot-pos-${pos}`;
+          hole.dataset.id = item.id;
+          hole.dataset.name = item.name;
+          hole.innerHTML = `<div class="hole-silhouette">${makeItemSvg(item.id)}</div>`;
+
+          hole.addEventListener('click', () => {
+            if (matchedIds.has(item.id) || !selectedPieceId) return;
+            const pieceEl = pieceGrid ? pieceGrid.querySelector(`.shape-piece[data-id="${selectedPieceId}"]`) : null;
+            attemptMatch(selectedPieceId, hole, pieceEl);
+          });
+
+          if (targetGrid) targetGrid.appendChild(hole);
+        });
+
+        // 下段：左から右へゆっくり流れる透過SVGピース
+        const shuffledPieces = shuffle(stage.items);
+        const laneWidth = getSafeLaneWidth();
+        const spacing = Math.max(118, laneWidth / 3.1);
+
+        shuffledPieces.forEach((item, pos) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flowing-piece-wrap';
+          wrap.dataset.id = item.id;
+
+          const piece = document.createElement('div');
+          piece.className = 'shape-piece';
+          piece.dataset.id = item.id;
+          piece.style.animationDelay = `${pos * 0.22}s`;
+          piece.innerHTML = makeItemSvg(item.id);
+
+          piece.addEventListener('pointerdown', (e) => onPieceDown(e, item.id, piece));
+          wrap.appendChild(piece);
+          if (pieceGrid) pieceGrid.appendChild(wrap);
+
+          const startX = pos * spacing - 36;
+          wrap.style.transform = `translate3d(${startX}px, -50%, 0)`;
+          flowItems.push({ id: item.id, el: wrap, pieceEl: piece, x: startX });
+        });
+
+        startFlowLoop();
+      }
+
+      function startFlowLoop() {
+        if (flowRafId) {
+          cancelAnimationFrame(flowRafId);
+          flowRafId = null;
+        }
+        lastFlowTime = performance.now();
+
+        const step = (now) => {
+          try {
+            const rawDt = (now - lastFlowTime) / 1000;
+            const dt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0), 0.05) : 0.016;
+            lastFlowTime = now;
+
+            const laneWidth = getSafeLaneWidth();
+            const pieceW = 110;
+            const spacing = Math.max(118, laneWidth / 3.1);
+
+            const isDragging = Boolean(dragging);
+            const currentSpeed = flowPaused ? 0 : (isDragging ? FLOW_DRAG_SPEED : FLOW_SPEED);
+
+            if (flowTrackBg) {
+              flowTrackBg.classList.toggle('paused', flowPaused || isDragging);
+            }
+
+            if (currentSpeed > 0 && flowItems.length > 0) {
+              for (let i = 0; i < flowItems.length; i++) {
+                const item = flowItems[i];
+                if (!item || !item.el || matchedIds.has(item.id)) continue;
+                if (item.id === selectedPieceId || (dragging && dragging.id === item.id)) {
+                  continue;
+                }
+                item.x += currentSpeed * dt;
+                if (item.x > laneWidth + 24) {
+                  let minX = 0;
+                  let found = false;
+                  for (let j = 0; j < flowItems.length; j++) {
+                    const other = flowItems[j];
+                    if (other && !matchedIds.has(other.id) && other.id !== item.id) {
+                      if (!found || other.x < minX) {
+                        minX = other.x;
+                        found = true;
+                      }
+                    }
+                  }
+                  item.x = found ? Math.min(-pieceW - 12, minX - spacing) : -pieceW - 12;
+                }
+                item.el.style.transform = `translate3d(${item.x}px, -50%, 0)`;
+              }
+            }
+          } catch (e) {}
+          flowRafId = requestAnimationFrame(step);
+        };
+
+        flowRafId = requestAnimationFrame(step);
+      }
+
+      /* =====================================================
+         9. ドラッグ＆ドロップ ＋ タップ選択のハイブリッド操作
+         ===================================================== */
+      function clearSelection() {
+        selectedPieceId = null;
+        document.querySelectorAll('.shape-piece.selected').forEach((el) => el.classList.remove('selected'));
+        document.querySelectorAll('.flowing-piece-wrap.is-active').forEach((el) => el.classList.remove('is-active'));
+        document.querySelectorAll('.shape-hole.highlight').forEach((el) => el.classList.remove('highlight'));
+      }
+
+      function onPieceDown(e, id, pieceEl) {
+        if (matchedIds.has(id) || dragging) return;
+        e.preventDefault();
+        kidsVoice.unlock();
+        sfx.pickup();
+
+        const ghost = document.createElement('div');
+        ghost.className = 'drag-ghost';
+        ghost.innerHTML = makeItemSvg(id);
+        ghost.style.left = `${e.clientX}px`;
+        ghost.style.top = `${e.clientY}px`;
+        ghost.style.opacity = '0';
+        document.body.appendChild(ghost);
+
+        dragging = {
+          id,
+          pieceEl,
+          ghostEl: ghost,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+
+        try {
+          if (pieceEl && pieceEl.setPointerCapture) pieceEl.setPointerCapture(e.pointerId);
+        } catch (err) {}
+
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerUp);
+      }
+
+      function findClosestHole(x, y) {
+        if (!targetGrid) return null;
+        const holes = Array.from(targetGrid.querySelectorAll('.shape-hole'));
+        let best = null;
+        let bestDist = Infinity;
+
+        holes.forEach((hole) => {
+          if (matchedIds.has(hole.dataset.id)) return;
+          const rect = hole.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dist = Math.hypot(x - cx, y - cy);
+          const magnetRadius = Math.max(rect.width, rect.height) * 0.92;
+          if (dist < magnetRadius && dist < bestDist) {
+            bestDist = dist;
+            best = hole;
+          }
+        });
+        return best;
+      }
+
+      function onPointerMove(e) {
+        if (!dragging || e.pointerId !== dragging.pointerId) return;
+        const dist = Math.hypot(e.clientX - dragging.startX, e.clientY - dragging.startY);
+        if (dist > 8 && !dragging.moved) {
+          dragging.moved = true;
+          dragging.ghostEl.style.opacity = '1';
+          if (dragging.pieceEl) dragging.pieceEl.style.opacity = '0.2';
+          clearSelection();
+        }
+        if (dragging.moved) {
+          dragging.ghostEl.style.left = `${e.clientX}px`;
+          dragging.ghostEl.style.top = `${e.clientY}px`;
+          document.querySelectorAll('.shape-hole.highlight').forEach((el) => el.classList.remove('highlight'));
+          const hoverHole = findClosestHole(e.clientX, e.clientY);
+          if (hoverHole) hoverHole.classList.add('highlight');
+        }
+      }
+
+      function onPointerUp(e) {
+        if (!dragging || e.pointerId !== dragging.pointerId) return;
+        const { id, pieceEl, ghostEl, moved } = dragging;
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+
+        if (ghostEl) ghostEl.remove();
+        if (pieceEl) pieceEl.style.opacity = '1';
+        document.querySelectorAll('.shape-hole.highlight').forEach((el) => el.classList.remove('highlight'));
+        dragging = null;
+
+        if (!moved) {
+          if (selectedPieceId === id) {
+            clearSelection();
+          } else {
+            clearSelection();
+            selectedPieceId = id;
+            if (pieceEl) {
+              pieceEl.classList.add('selected');
+              const wrap = pieceEl.closest('.flowing-piece-wrap');
+              if (wrap) wrap.classList.add('is-active');
+              const item = getItemById(id);
+              if (item) {
+                const rect = pieceEl.getBoundingClientRect();
+                showSpeechBubble(rect.left + rect.width / 2, rect.top, item.name);
+                kidsVoice.speak(item.name, { pitch: 1.55, rate: 0.94 });
+              }
+            }
+          }
+          return;
+        }
+
+        const targetHole = findClosestHole(e.clientX, e.clientY);
+        if (targetHole) {
+          attemptMatch(id, targetHole, pieceEl);
+        }
+      }
+
+      function attemptMatch(pieceId, holeEl, pieceEl) {
+        if (!holeEl) return;
+        const holeId = holeEl.dataset.id;
+
+        if (pieceId === holeId) {
+          matchedIds.add(holeId);
+          clearSelection();
+          sfx.correct();
+
+          const item = getItemById(holeId);
+          const labelText = item ? item.name : (holeEl.dataset.name || '');
+          holeEl.innerHTML = `<div class="placed-shape">${makeItemSvg(holeId)}</div>`;
+
+          if (pieceEl) {
+            pieceEl.style.visibility = 'hidden';
+            pieceEl.style.pointerEvents = 'none';
+            const wrap = pieceEl.closest('.flowing-piece-wrap');
+            if (wrap) wrap.style.display = 'none';
+          }
+
+          const rect = holeEl.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          burstParticles(cx, cy);
+          showSpeechBubble(cx, rect.top + 4, labelText);
+          showPraise(labelText);
+
+          const stage = STAGES[currentStageIdx];
+          const isAllClear = matchedIds.size === stage.items.length;
+
+          if (isAllClear) {
+            clearedStages.add(stage.key);
+            saveProgress();
+            renderStageTabs();
+            kidsVoice.speak(`${labelText} わあーい！ ぜんぶ できたね！ すごい！`, { pitch: 1.56, rate: 0.92 });
+          } else {
+            kidsVoice.speak(labelText, { pitch: 1.58, rate: 0.93 });
+          }
+
+          renderProgress(stage.items.length);
+
+          if (isAllClear) {
+            if (clearSubText) clearSubText.textContent = `「${stage.title}」クリア！ ⭐`;
+            setTimeout(() => {
+              sfx.clear();
+              launchConfetti();
+              if (clearOverlay) clearOverlay.classList.add('show');
+            }, 900);
+          }
+        } else {
+          sfx.wrong();
+          holeEl.classList.remove('wobble');
+          void holeEl.offsetWidth;
+          holeEl.classList.add('wobble');
+          if (pieceEl) {
+            pieceEl.classList.remove('wobble');
+            void pieceEl.offsetWidth;
+            pieceEl.classList.add('wobble');
+          }
+        }
+      }
+
+      /* =====================================================
+         10. ボタンイベント登録 & 起動
+         ===================================================== */
+      window.addEventListener('pointerdown', () => kidsVoice.unlock(), { once: true, passive: true });
+      window.addEventListener('touchstart', () => kidsVoice.unlock(), { once: true, passive: true });
+
+      if (startPlayBtn) {
+        startPlayBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          sfx.correct();
+          kidsVoice.speak('かたはめのたつじん！ ぱずるしよう！', { pitch: 1.56, rate: 0.94 });
+          if (titleScreenEl) titleScreenEl.classList.add('hidden-screen');
+          loadStage(currentStageIdx);
+        });
+      }
+
+      if (titleStagesBtn) {
+        titleStagesBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          sfx.pickup();
+          renderStageSelectModal();
+          if (stageSelectOverlay) stageSelectOverlay.classList.add('show');
+        });
+      }
+
+      if (backTitleBtn) {
+        backTitleBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          kidsVoice.stop();
+          sfx.pickup();
+          if (titleScreenEl) titleScreenEl.classList.remove('hidden-screen');
+        });
+      }
+
+      const openStagesBtn = document.getElementById('openStagesBtn');
+      if (openStagesBtn) {
+        openStagesBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          sfx.pickup();
+          renderStageSelectModal();
+          if (stageSelectOverlay) stageSelectOverlay.classList.add('show');
+        });
+      }
+
+      const closeStagesBtn = document.getElementById('closeStagesBtn');
+      if (closeStagesBtn) {
+        closeStagesBtn.addEventListener('click', () => {
+          if (stageSelectOverlay) stageSelectOverlay.classList.remove('show');
+        });
+      }
+
+      const clearOpenListBtn = document.getElementById('clearOpenListBtn');
+      if (clearOpenListBtn) {
+        clearOpenListBtn.addEventListener('click', () => {
+          if (clearOverlay) clearOverlay.classList.remove('show');
+          renderStageSelectModal();
+          if (stageSelectOverlay) stageSelectOverlay.classList.add('show');
+        });
+      }
+
+      const testVoiceBtn = document.getElementById('testVoiceBtn');
+      if (testVoiceBtn) {
+        testVoiceBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          if (sfx.muted) {
+            sfx.toggleMute();
+            kidsVoice.setMuted(false);
+            if (muteIcon) muteIcon.textContent = '🔊';
+          }
+          sfx.pickup();
+          kidsVoice.speak('こんにちは！ ぱずるしよう！', { pitch: 1.56, rate: 0.94 });
+        });
+      }
+
+      const muteBtn = document.getElementById('muteBtn');
+      if (muteBtn) {
+        muteBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          const muted = sfx.toggleMute();
+          kidsVoice.setMuted(muted);
+          if (muteIcon) muteIcon.textContent = muted ? '🔇' : '🔊';
+          if (!muted) sfx.pickup();
+        });
+      }
+
+      const nextStageBtn = document.getElementById('nextStageBtn');
+      if (nextStageBtn) {
+        nextStageBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          kidsVoice.stop();
+          sfx.pickup();
+          loadStage(currentStageIdx + 1);
+        });
+      }
+
+      const replayStageBtn = document.getElementById('replayStageBtn');
+      if (replayStageBtn) {
+        replayStageBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          kidsVoice.stop();
+          sfx.pickup();
+          loadStage(currentStageIdx);
+        });
+      }
+
+      if (flowToggleBtn) {
+        flowToggleBtn.addEventListener('click', () => {
+          kidsVoice.unlock();
+          sfx.pickup();
+          flowPaused = !flowPaused;
+          flowToggleBtn.classList.toggle('paused', flowPaused);
+          if (flowTrackBg) flowTrackBg.classList.toggle('paused', flowPaused);
+          if (flowToggleIcon) flowToggleIcon.textContent = flowPaused ? '⏸' : '🐢';
+          if (flowToggleText) flowToggleText.textContent = flowPaused ? 'とめる' : 'ゆっくり';
+        });
+      }
+
+      // 初回準備（背景でステージ0を描画しておく）
+      loadStage(0);
+    });
+  </script>
+</body>
+</html>
