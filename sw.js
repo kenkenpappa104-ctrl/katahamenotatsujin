@@ -1,4 +1,4 @@
-const CACHE_NAME = 'katahame-tatsujin-v2';
+const CACHE_NAME = 'katahame-tatsujin-v3';
 const ASSETS = [
   './',
   './index.html',
