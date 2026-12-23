@@ -1,0 +1,19 @@
+{
+  "name": "型はめの達人",
+  "short_name": "型はめの達人",
+  "description": "幼児が喜ぶかわいい型はめパズル知育ゲーム（全20ステージ・読み上げ付き）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8ee",
+  "theme_color": "#ffb6c1",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
